@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Brand palette + semantic tokens (light / dark)                       */
+/* ------------------------------------------------------------------ */
+:root {
+  --ink: #1e1a1d;
+  --cream: #f7f2ec;
+  --blush: #ebcfc4;
+  --rose: #c98b7a;
+  --gold: #c9a66b;
+  --sage: #9bae9a;
+  --mist: #efe9f2;
+
+  --bg: #f7f2ec;
+  --surface: #ffffff;
+  --surface-2: #f1e8e0;
+  --fg: #1e1a1d;
+  --muted: #5e5458;
+  --line: rgb(30 26 29 / 0.14);
+  --accent: #c98b7a; /* fills, CTAs */
+  --accent-fg: #1e1a1d; /* text on accent */
+  --accent-text: #95503f; /* AA text on cream / surfaces */
+  --accent-glow: rgb(201 139 122 / 0.45);
+  --shadow: 0 24px 60px -32px rgb(30 26 29 / 0.45);
+
+  /* Motion tokens — mirrored in lib/motion.ts */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-150: 150ms;
+  --dur-250: 250ms;
+  --dur-400: 400ms;
+  --dur-700: 700ms;
+  --dur-1200: 1200ms;
+
+  --header-h: 88px;
+}
+
+.dark {
+  --bg: #141113;
+  --surface: #1f1a1d;
+  --surface-2: #2a2326;
+  --fg: #f7f2ec;
+  --muted: #c9bdb6;
+  --line: rgb(247 242 236 / 0.14);
+  --accent: #d99482;
+  --accent-fg: #1e1a1d;
+  --accent-text: #e7a898;
+  --accent-glow: rgb(231 160 140 / 0.55);
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-rose: var(--rose);
+  --color-gold: var(--gold);
+  --color-sage: var(--sage);
+  --color-mist: var(--mist);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
+
+  --font-serif: var(--font-fraunces), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-sway: sway 4s ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                 */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color var(--dur-400) var(--ease-standard),
+      border-color var(--dur-400) var(--ease-standard),
+      color var(--dur-400) var(--ease-standard),
+      fill var(--dur-400) var(--ease-standard) !important;
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--blush);
+    color: var(--ink);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography + layout utilities                                        */
+/* ------------------------------------------------------------------ */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@utility section {
+  padding-block: 96px;
+  padding-inline: 20px;
+  @media (min-width: 1024px) {
+    padding-block: 160px;
+    padding-inline: 48px;
+  }
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+@utility mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* Text roll: duplicate label slides up and swaps (250ms) */
+.text-roll {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25;
+  vertical-align: bottom;
+}
+.text-roll > span {
+  display: block;
+  transition: transform var(--dur-250) var(--ease-standard);
+}
+.group:hover .text-roll > span,
+.group:focus-visible .text-roll > span {
+  transform: translateY(-100%);
+}
+
+/* Fill wipe for outline buttons */
+.btn-wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  transform: translateX(-101%);
+  transition: transform var(--dur-400) var(--ease-standard);
+}
+.btn-wipe:hover::before,
+.btn-wipe:focus-visible::before {
+  transform: translateX(0);
+}
+
+/* Skeleton shimmer in Mist */
+.skeleton {
+  background: linear-gradient(90deg, var(--mist) 0%, color-mix(in srgb, var(--mist) 55%, white) 50%, var(--mist) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #2a2326 0%, #3b3340 50%, #2a2326 100%);
+  background-size: 200% 100%;
+}
+
+/* Warm colour grade applied over all photography */
+.photo-grade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(201 166 107 / 0.06), rgb(201 139 122 / 0.12));
+  mix-blend-mode: multiply;
+}
+
+/* Lanyard strap with repeating monogram pattern */
+.strap {
+  background-color: #1e1a1d;
+  background-image: url("/brand/pattern-monogram.svg");
+  background-size: 18px 24px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes                                                            */
+/* ------------------------------------------------------------------ */
+@keyframes acc-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes acc-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes snip {
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes progress-indeterminate {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Isometric salon scene tokens                                         */
+/* ------------------------------------------------------------------ */
+.iso {
+  --iso-line: #1e1a1d;
+  --iso-ground: #efe6da;
+  --iso-grass: #cbd6c6;
+  --iso-stone: #e2d3c3;
+  --iso-floor: #f6ede3;
+  --iso-tile: #e4d3c4;
+  --iso-floor-l: #e4d2c2;
+  --iso-floor-r: #d3bca9;
+  --iso-wall-a: #f7f2ec;
+  --iso-wall-b: #f2e5dc;
+  --iso-wall-top: #e7d5c8;
+  --iso-ink: #1e1a1d;
+  --iso-ink-2: #3a3236;
+  --iso-rose: #c98b7a;
+  --iso-rose-d: #a86e5e;
+  --iso-blush: #ebcfc4;
+  --iso-gold: #c9a66b;
+  --iso-sage: #9bae9a;
+  --iso-sage-d: #7c917b;
+  --iso-mist: #efe9f2;
+  --iso-pattern: #d5c6da;
+  --iso-glass: #cfe0e6;
+  --iso-mirror: #e6ecee;
+  --iso-skin: #a8735a;
+  --iso-cream: #f7f2ec;
+  --iso-bulb: #f3e3c2;
+  --iso-sign: #c9a66b;
+  --iso-trunk: #8b6f5e;
+  --iso-leaf: #8fa58e;
+  --iso-tuk: #c98b7a;
+  --iso-tuk-d: #a86e5e;
+  --iso-night: 0;
+}
+.dark .iso {
+  --iso-line: #0b090a;
+  --iso-ground: #1b1619;
+  --iso-grass: #25302a;
+  --iso-stone: #332a2c;
+  --iso-floor: #4a3a35;
+  --iso-tile: #5a473f;
+  --iso-floor-l: #3a2d2a;
+  --iso-floor-r: #2e2422;
+  --iso-wall-a: #5a4640;
+  --iso-wall-b: #4e3d38;
+  --iso-wall-top: #3b2f2c;
+  --iso-ink: #141113;
+  --iso-ink-2: #2a2326;
+  --iso-rose: #d99482;
+  --iso-blush: #6e4f48;
+  --iso-gold: #d9b576;
+  --iso-sage: #7f957e;
+  --iso-sage-d: #62775f;
+  --iso-mist: #3b3340;
+  --iso-pattern: #7a6570;
+  --iso-glass: #f2c98a;
+  --iso-mirror: #f6e3bf;
+  --iso-skin: #9a6750;
+  --iso-cream: #e9ded3;
+  --iso-bulb: #ffe3a8;
+  --iso-sign: #ffe3a8;
+  --iso-trunk: #5e4a40;
+  --iso-leaf: #4f6550;
+  --iso-tuk: #b9796a;
+  --iso-tuk-d: #8a5a4e;
+  --iso-night: 1;
+}
+.iso .vl-night {
+  opacity: var(--iso-night);
+  transition: opacity var(--dur-400) var(--ease-standard);
+}
+.iso polygon,
+.iso path,
+.iso rect,
+.iso ellipse,
+.iso circle {
+  transition: fill var(--dur-400) var(--ease-standard);
+}
+.iso .vl-twinkle {
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+.iso .vl-twinkle:nth-of-type(2n) {
+  animation-delay: 1.4s;
+}
+.iso [data-part="plants"] {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: plant-sway 4s ease-in-out infinite alternate;
+}
+.iso [data-part="dryer-air"] path {
+  stroke-dasharray: 4 4;
+  animation: air 0.5s linear infinite;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes plant-sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes air {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: no scrub, sway, marquee or smooth scroll; 150ms fades */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee,
+  .animate-sway,
+  .iso [data-part="plants"],
+  .iso .vl-twinkle {
+    animation: none !important;
+  }
+}
